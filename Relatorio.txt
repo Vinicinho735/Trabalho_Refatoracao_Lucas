@@ -1,0 +1,11 @@
+1. Smells apontados pelo Pylint (Análise Estática):
+
+	# C0114/C0115/C0116 (Missing docstrings): O código não tem documentação de módulo, classe ou métodos.
+	# R0913 (Too many arguments): O método processar_pedido recebe 7 parâmetros (o limite ideal é 4 ou 5).
+	# R0912 (Too many branches): Muitos if/elif no mesmo método tornam a lógica complexa.
+
+2. Smells identificados pelo "Olho Humano":
+
+	# Magic Numbers: Uso de valores como 0.85, 15, 200 soltos no código. Se a regra de negócio mudar, é difícil achar 	todos.
+	# Duplicated Code: A lógica de multiplicar preco * quantidade está repetida no processar_pedido e no 	calcular_total_relatorio.
+	# Primitive Obsession: Uso de strings e dicionários simples para representar entidades que poderiam ter métodos 	próprios.
