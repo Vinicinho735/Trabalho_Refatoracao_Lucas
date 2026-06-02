@@ -156,3 +156,9 @@ def test_fluxo_completo_criar_buscar_atualizar_remover():
     # remove
     client.delete(f"/livros/{livro_id}")
     assert client.get(f"/livros/{livro_id}").status_code == 404
+
+def test_buscar_livros_por_titulo_especifico():
+    _criar_livro_exemplo(titulo="O Alquimista", autor="Paulo Coelho")
+    resp = client.get("/livros?titulo=Alquimista")
+    assert resp.status_code == 200
+    assert any("Alquimista" in l["titulo"] for l in resp.json())

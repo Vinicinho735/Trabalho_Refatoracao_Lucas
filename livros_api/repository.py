@@ -16,6 +16,21 @@ from models import Livro, LivroCriar, LivroAtualizar
 
 
 class RepositorioLivros(ABC):
+    @abstractmethod
+    def listar(self, autor: str | None = None, titulo: str | None = None) -> list[Livro]:
+        ...
+    @abstractmethod
+    def buscar_por_id(self, livro_id: int) -> Livro | None:
+        ...
+    @abstractmethod
+    def adicionar(self, dados: LivroCriar) -> Livro:
+        ...
+    @abstractmethod
+    def atualizar(self, livro_id: int, dados: LivroAtualizar) -> Livro | None:
+        ...
+    @abstractmethod
+    def remover(self, livro_id: int) -> bool:
+        ...
     """Interface que qualquer repositorio de livros deve implementar."""
 
     @abstractmethod
@@ -40,51 +55,34 @@ class RepositorioLivros(ABC):
 
 
 class RepositorioEmMemoria(RepositorioLivros):
-    """
-    Implementacao que guarda os livros em um dicionario na memoria.
-
-    LIMITACAO PROPOSITAL: os dados vivem apenas enquanto o servidor
-    estiver no ar. Ao reiniciar, tudo se perde. Essa dor sera resolvida
-    nas proximas aulas (container + deploy + persistencia externa).
-    """
-
     def __init__(self) -> None:
         self._livros: dict[int, Livro] = {}
         self._proximo_id: int = 1
 
-    def listar(self) -> list[Livro]:
-        return list(self._livros.values())
+    def listar(self, autor: str | None = None, titulo: str | None = None) -> list[Livro]:
+        livros = list(self._livros.values())
+        if autor:
+            livros = [l for l in livros if autor.lower() in l.autor.lower()]
+        if titulo:
+            livros = [l for l in livros if titulo.lower() in l.titulo.lower()]
+        return livros
 
     def buscar_por_id(self, livro_id: int) -> Livro | None:
         return self._livros.get(livro_id)
 
     def adicionar(self, dados: LivroCriar) -> Livro:
-        novo = Livro(
-            id=self._proximo_id,
-            titulo=dados.titulo,
-            autor=dados.autor,
-            ano=dados.ano,
-            isbn=dados.isbn,
-        )
+        novo = Livro(id=self._proximo_id, titulo=dados.titulo, autor=dados.autor, ano=dados.ano, isbn=dados.isbn)
         self._livros[novo.id] = novo
         self._proximo_id += 1
         return novo
 
     def atualizar(self, livro_id: int, dados: LivroAtualizar) -> Livro | None:
-        if livro_id not in self._livros:
-            return None
-        atualizado = Livro(
-            id=livro_id,
-            titulo=dados.titulo,
-            autor=dados.autor,
-            ano=dados.ano,
-            isbn=dados.isbn,
-        )
+        if livro_id not in self._livros: return None
+        atualizado = Livro(id=livro_id, titulo=dados.titulo, autor=dados.autor, ano=dados.ano, isbn=dados.isbn)
         self._livros[livro_id] = atualizado
         return atualizado
 
     def remover(self, livro_id: int) -> bool:
-        if livro_id not in self._livros:
-            return False
+        if livro_id not in self._livros: return False
         del self._livros[livro_id]
         return True
