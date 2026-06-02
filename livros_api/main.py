@@ -32,8 +32,8 @@ class ServicoLivros:
     def __init__(self, repositorio: RepositorioLivros) -> None:
         self._repo = repositorio
 
-    def listar(self) -> list[Livro]:
-        return self._repo.listar()
+    def listar(self, autor: str | None = None) -> list[Livro]:
+        return self._repo.listar(autor)
 
     def buscar(self, livro_id: int) -> Livro | None:
         return self._repo.buscar_por_id(livro_id)
@@ -64,8 +64,8 @@ servico = ServicoLivros(RepositorioEmMemoria())
 # ----------------------------------------------------------------------
 
 @app.get("/livros", response_model=list[Livro])
-def listar_livros():
-    return servico.listar()
+def listar_livros(autor: str | None = None):
+    return servico.listar(autor)
 
 
 @app.get("/livros/{livro_id}", response_model=Livro)

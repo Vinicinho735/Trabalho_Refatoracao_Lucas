@@ -19,7 +19,7 @@ class RepositorioLivros(ABC):
     """Interface que qualquer repositorio de livros deve implementar."""
 
     @abstractmethod
-    def listar(self) -> list[Livro]:
+    def listar(self, autor: str | None = None) -> list[Livro]:
         ...
 
     @abstractmethod
@@ -52,8 +52,11 @@ class RepositorioEmMemoria(RepositorioLivros):
         self._livros: dict[int, Livro] = {}
         self._proximo_id: int = 1
 
-    def listar(self) -> list[Livro]:
-        return list(self._livros.values())
+    def listar(self, autor: str | None = None) -> list[Livro]:
+        livros = list(self._livros.values())
+        if autor:
+            return [l for l in livros if autor.lower() in l.autor.lower()]
+        return livros
 
     def buscar_por_id(self, livro_id: int) -> Livro | None:
         return self._livros.get(livro_id)
